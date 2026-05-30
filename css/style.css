@@ -1,0 +1,389 @@
+/* css/style.css — Expense & Budget Visualizer styles */
+
+/* ============================================================
+   1. CSS Custom Properties (Design Tokens)
+   Subtask 2.1 — Req 7.1
+   ============================================================ */
+:root {
+  /* Color palette */
+  --color-primary:      #3b82f6;
+  --color-primary-dark: #2563eb;
+  --color-danger:       #ef4444;
+  --color-success:      #22c55e;
+  --color-bg:           #f8fafc;
+  --color-surface:      #ffffff;
+  --color-border:       #e2e8f0;
+  --color-text:         #1e293b;
+  --color-text-muted:   #64748b;
+
+  /* Typography scale */
+  --font-family:        -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-size-sm:       0.875rem;
+  --font-size-base:     1rem;
+  --font-size-lg:       1.125rem;
+  --font-size-xl:       1.5rem;
+  --font-size-2xl:      2rem;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold:   700;
+  --line-height-base:   1.5;
+
+  /* Spacing scale */
+  --space-1:  0.25rem;
+  --space-2:  0.5rem;
+  --space-3:  0.75rem;
+  --space-4:  1rem;
+  --space-5:  1.25rem;
+  --space-6:  1.5rem;
+  --space-8:  2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  /* Border radius */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
+}
+
+/* ============================================================
+   2. Reset / Base
+   ============================================================ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 100%; /* 1rem = 16px */
+}
+
+body {
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--line-height-base);
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  min-width: 360px; /* prevent sub-360 px horizontal scroll */
+  overflow-x: hidden;
+}
+
+/* ============================================================
+   3. Focus Indicators — Req 7.3
+   ≥ 2 px outline, ≥ 3:1 contrast against adjacent background
+   --color-primary (#3b82f6) on white (#fff) ≈ 3.1:1 ✓
+   ============================================================ */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Remove default focus ring only when :focus-visible is supported */
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* ============================================================
+   4. Header
+   ============================================================ */
+header {
+  background-color: var(--color-primary);
+  color: var(--color-surface);
+  padding: var(--space-4) var(--space-8);
+  box-shadow: var(--shadow-md);
+}
+
+header h1 {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-base);
+}
+
+/* ============================================================
+   5. Main Layout — CSS Grid, Req 7.1, 7.2, 7.4
+   Desktop (≥ 601 px): two columns
+     left  — balance-display + expense-form + transaction-list
+     right — chart-container
+   Mobile (≤ 600 px): single column, same DOM order
+   ============================================================ */
+main {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto;
+  /* Named areas keep DOM order intact while controlling visual placement */
+  grid-template-areas:
+    "balance  chart"
+    "form     chart"
+    "list     chart";
+  gap: var(--space-6);
+  max-width: 1200px;
+  margin: var(--space-8) auto;
+  padding: 0 var(--space-6);
+}
+
+/* Assign each section to its grid area */
+#balance-display { grid-area: balance; }
+#form-section    { grid-area: form;    }
+#list-section    { grid-area: list;    }
+#chart-container { grid-area: chart;   }
+
+/* ============================================================
+   6. Responsive — single column at ≤ 600 px, Req 7.2, 7.4
+   ============================================================ */
+@media (max-width: 600px) {
+  main {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "balance"
+      "form"
+      "list"
+      "chart";
+    padding: 0 var(--space-4);
+    margin: var(--space-4) auto;
+  }
+}
+
+/* ============================================================
+   7. Card / Surface helper
+   ============================================================ */
+.card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Apply card style to the main sections */
+#balance-display,
+#form-section,
+#list-section,
+#chart-container {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ============================================================
+   8. Balance Display — Req 7.4
+   ============================================================ */
+#balance-display h2 {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-2);
+}
+
+#balance-amount {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary);
+}
+
+/* ============================================================
+   9. Section headings
+   ============================================================ */
+#balance-display h2,
+#form-section h2,
+#list-section h2,
+#chart-container h2 {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+  margin-bottom: var(--space-4);
+}
+
+/* ============================================================
+   10. Form — Req 7.1, 7.3
+   ============================================================ */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+}
+
+.form-group label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+}
+
+.form-group input,
+.form-group select {
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+  width: 100%;
+  transition: border-color 0.15s ease;
+}
+
+.form-group input:hover,
+.form-group select:hover {
+  border-color: var(--color-primary);
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: var(--color-primary);
+}
+
+/* Validation error messages */
+.field-error {
+  font-size: var(--font-size-sm);
+  color: var(--color-danger);
+  min-height: 1.25em; /* reserve space to avoid layout shift */
+}
+
+/* Submit button */
+#expense-form button[type="submit"] {
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-surface);
+  background-color: var(--color-primary);
+  border: none;
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-6);
+  cursor: pointer;
+  width: 100%;
+  transition: background-color 0.15s ease;
+}
+
+#expense-form button[type="submit"]:hover {
+  background-color: var(--color-primary-dark);
+}
+
+#expense-form button[type="submit"]:active {
+  background-color: var(--color-primary-dark);
+}
+
+/* ============================================================
+   11. Transaction List — Req 7.1
+   ============================================================ */
+#transaction-list {
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+#transaction-ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+#transaction-ul li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+}
+
+/* Transaction item name */
+.tx-name {
+  flex: 1;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Transaction amount */
+.tx-amount {
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+/* Transaction category badge */
+.tx-category {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+/* Delete button inside transaction items */
+.tx-delete {
+  font-family: var(--font-family);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-danger);
+  background: none;
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-2);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.tx-delete:hover {
+  background-color: var(--color-danger);
+  color: var(--color-surface);
+}
+
+/* Empty state message */
+.empty-state {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  text-align: center;
+  padding: var(--space-6) 0;
+}
+
+/* ============================================================
+   12. Chart Container — Req 7.1
+   ============================================================ */
+#chart-container {
+  /* On desktop the chart column stretches to fill all three row tracks */
+  align-self: start;
+}
+
+.chart-placeholder {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  text-align: center;
+  padding: var(--space-8) 0;
+}
+
+#pie-chart {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* ============================================================
+   13. Utility — scrollbar styling (optional, non-breaking)
+   ============================================================ */
+#transaction-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+#transaction-list::-webkit-scrollbar-track {
+  background: var(--color-bg);
+  border-radius: var(--radius-sm);
+}
+
+#transaction-list::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: var(--radius-sm);
+}
